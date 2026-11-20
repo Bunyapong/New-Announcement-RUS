@@ -190,6 +190,11 @@
   .pill-ru{background:var(--ru-pill);color:var(--on-ru-pill);}
   .pill-en{background:var(--en-pill);color:var(--on-en-pill);}
   .pill-tl{background:var(--tl-pill);color:var(--on-tl-pill);}
+  .res-bundle{background:var(--panel);border:2px dashed var(--line);}
+  .pill-bundle{background:var(--pink);color:#fff;}
+  .bundle-opts{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 12px;}
+  .bundle-opts .opt{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:700;color:var(--ink);}
+  .bundle-opts input{width:auto;accent-color:var(--pink);}
   .pill-chip{background:var(--chip-pill);color:var(--on-chip-pill);}
   .res-text{
     white-space:pre-wrap;word-break:break-word;font-weight:700;
@@ -445,6 +450,19 @@ SALINSIRA</textarea>
         </div>
         <div class="chips-row" id="chips"></div>
       </section>
+
+      <section class="res res-bundle" aria-label="คัดลอกชุดประกาศขึ้นเครื่อง">
+        <div class="res-head">
+          <span class="pill pill-bundle">📋 คัดลอกทั้งชุด · Pre-boarding + Boarding + Final call</span>
+        </div>
+        <p class="hint">ใช้เที่ยวบิน ปลายทาง เกท และนาทีที่กรอกไว้ด้านบน รวมทั้ง 3 ประกาศไว้ในข้อความเดียว</p>
+        <div class="bundle-opts">
+          <label class="opt"><input type="checkbox" id="bundleRu" checked> รัสเซีย</label>
+          <label class="opt"><input type="checkbox" id="bundleEn" checked> อังกฤษ</label>
+          <label class="opt"><input type="checkbox" id="bundleTl"> คำอ่านโรมัน</label>
+        </div>
+        <button class="btn btn-pink" id="copyBundle" type="button">📋 คัดลอกทั้ง 3 ประกาศ</button>
+      </section>
     </div>
   </div>
 
@@ -470,6 +488,7 @@ const AIRLINES = [
   {id:'mahan', ru:'Махан Эйр', tl:'Mahan Air'},
   {id:'edelweiss', ru:'Эдельвейс Эйр', tl:'Edelweiss Air'},
   {id:'swiss', ru:'Свисс', tl:'Swiss International Air Lines'},
+  {id:'belavia', ru:'Белавиа', tl:'Belavia', en:'Belavia'},
   {id:'thai', ru:'Thai Airways', tl:'Thai Airways'},
   {id:'other', custom:true, label:'อื่นๆ (พิมพ์เอง) / Другая'}
 ];
@@ -494,6 +513,7 @@ const DESTINATIONS = [
   {id:'novokuznetsk', nom:'Новокузнецк', gen:'Новокузнецка', gtl:'Novokuznetska', en:'Novokuznetsk', label:'Новокузнецк / Novokuznetsk'},
   {id:'omsk', nom:'Омск', gen:'Омска', gtl:'Omska', en:'Omsk', label:'Омск / Omsk'},
   {id:'tehran', nom:'Тегеран', gen:'Тегерана', gtl:'Tegerana', en:'Tehran', label:'Тегеран / Tehran'},
+  {id:'minsk', nom:'Минск', gen:'Минска', gtl:'Minska', en:'Minsk', label:'Минск / Minsk'},
   {id:'zurich', nom:'Цюрих', gen:'Цюриха', gtl:'Tsyurikha', en:'Zurich', label:'Цюрих / Zurich'},
   {id:'other', custom:true, label:'อื่นๆ (พิมพ์เอง) / Другое'}
 ];
@@ -616,11 +636,7 @@ function updateFieldVisibility(){
 // ---------- Custom field toggles ----------
 document.getElementById('airline').addEventListener('change', function(){
   document.getElementById('airlineCustomWrap').classList.toggle('hidden', this.value !== 'other');
-  document.getElementById('aeroflotPresetWrap').classList.toggle('hidden', this.value !== 'aeroflot');
-  if(this.value !== 'aeroflot'){
-    document.getElementById('aeroflotPreset').value = 'custom';
-    showAeroflotInfo('custom');
-  }
+  fillPresets(this.value);
   render();
 });
 const AEROFLOT_HKT = [
@@ -636,26 +652,41 @@ const AEROFLOT_HKT = [
   {n:'SU642', d:'khabarovsk',    s:'พ. 17:55 · อา. 15:15', w:'31 ส.ค.–6 ก.ย.', h:'7 ชม. 50 นาที'},
   {n:'SU661', d:'irkutsk',       s:'พ. 12:00 · อา. 10:55', w:'24–30 ส.ค.', h:'7 ชม.'}
 ];
+const BELAVIA_HKT = [
+  {n:'B2788', d:'minsk', s:null}
+];
 const DEST_TH = {
   moscow:'มอสโก', spb:'เซนต์ปีเตอร์สเบิร์ก', yekaterinburg:'เยคาเตรินเบิร์ก',
   krasnoyarsk:'ครัสโนยาสค์', novosibirsk:'โนโวซีบีสค์', vladivostok:'วลาดีวอสตอค',
-  khabarovsk:'คาบารอฟสค์', irkutsk:'อีร์คุตสค์'
+  khabarovsk:'คาบารอฟสค์', irkutsk:'อีร์คุตสค์', minsk:'มินสค์'
 };
-(function buildAeroflotPreset(){
+const PRESETS = {aeroflot: AEROFLOT_HKT, belavia: BELAVIA_HKT};
+const PRESET_LABEL = {
+  aeroflot:'✈️ เที่ยวบิน Aeroflot ขาออกจากภูเก็ต (HKT) — เลือกแล้วใส่ปลายทางให้อัตโนมัติ',
+  belavia:'✈️ เที่ยวบิน Belavia ขาออกจากภูเก็ต (HKT) — เลือกแล้วใส่ปลายทางให้อัตโนมัติ'
+};
+function fillPresets(airlineId){
+  const wrap = document.getElementById('aeroflotPresetWrap');
   const sel = document.getElementById('aeroflotPreset');
+  const list = PRESETS[airlineId];
+  wrap.classList.toggle('hidden', !list);
+  sel.innerHTML = '';
+  showAeroflotInfo('custom');
+  if(!list) return;
+  document.querySelector('label[for="aeroflotPreset"]').textContent = PRESET_LABEL[airlineId];
   const first = document.createElement('option');
   first.value = 'custom'; first.textContent = '— เลือกเที่ยวบิน —';
   sel.appendChild(first);
-  AEROFLOT_HKT.forEach(f=>{
+  list.forEach(f=>{
     const o = document.createElement('option');
     o.value = f.n;
     o.textContent = f.n + ' → ' + DEST_TH[f.d];
     sel.appendChild(o);
   });
-})();
+}
 function showAeroflotInfo(code){
   const box = document.getElementById('aeroflotInfo');
-  const f = AEROFLOT_HKT.find(x=>x.n===code);
+  const f = [].concat(AEROFLOT_HKT, BELAVIA_HKT).find(x=>x.n===code);
   if(!f){ box.textContent = ''; return; }
   if(!f.s){
     box.textContent = 'ไม่พบเวลาบินของ ' + f.n + ' ในหน้าเว็บที่ตรวจ (ตรวจสอบเวลากับฝ่ายปฏิบัติการ)';
@@ -664,7 +695,7 @@ function showAeroflotInfo(code){
   box.textContent = 'เวลาออกจากภูเก็ต: ' + f.s + '  ·  ตารางสัปดาห์ ' + f.w + '  ·  บิน ' + f.h;
 }
 document.getElementById('aeroflotPreset').addEventListener('change', function(){
-  const f = AEROFLOT_HKT.find(x=>x.n===this.value);
+  const f = [].concat(AEROFLOT_HKT, BELAVIA_HKT).find(x=>x.n===this.value);
   if(f){
     document.getElementById('flight').value = f.n;
     document.getElementById('dest').value = f.d;
@@ -756,7 +787,8 @@ function minutesForms(raw){
   return {n, ru:'минут', tl:'minut', en:'minutes'};
 }
 
-function buildAnnouncement(){
+function buildAnnouncement(typeArg){
+  const type = typeArg || currentType;
   const airline = getAirline();
   const dest = getDest();
   const flight = cleanFlight(document.getElementById('flight').value) || '—';
@@ -774,7 +806,7 @@ function buildAnnouncement(){
 
   let ru = '', tl = '', en = '';
 
-  switch(currentType){
+  switch(type){
     case 'bir':
       ru = `Уважаемые пассажиры, внимание! ${gram.ru_word} ${nameJoined}, ${gram.ru_part} рейсом ${airline.ru} ${flight} до ${dest.gen}, просим подойти к сотруднику у выхода на посадку номер ${gate} по вопросу багажа. Благодарим за внимание.`;
       tl = `Uvazhayemyye passazhiry, vnimaniye! ${gram.tl_word} ${nameJoined}, ${gram.tl_part} reysom ${airline.tl} ${flight} do ${dest.gtl}, prosim podoyti k sotrudniku u vykhoda na posadku nomer ${gate} po voprosu bagazha. Blagodarim za vnimaniye.`;
@@ -786,28 +818,28 @@ function buildAnnouncement(){
       en = `Ladies and gentlemen, boarding for ${airline.en} flight ${flight} to ${dest.en} will begin in a few minutes. Passengers with priority boarding, passengers requiring special assistance, and passengers travelling with children are invited to board now. Would passengers please proceed to boarding gate ${gate}. Please have your boarding pass and identification ready. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'boarding':
-      ru = `Уважаемые пассажиры!\nОбъявляется посадка на рейс ${airRu} ${flight} до ${dest.gen}.\nПросим пассажиров пройти к выходу на посадку номер ${gate} и\nПожалуйста, приготовьте посадочный талон и документ, удостоверяющий личность. Спасибо за внимание.`;
-      tl = `Uvazhayemyye passazhiry!\nObyavlyayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}.\nProsim passazhirov proyti k vykhodu na posadku nomer ${gate} i\nPozhaluysta, prigotov'te posadochnyy talon i dokument, udostoveryayushchiy lichnost'. Spasibo za vnimaniye.`;
-      en = `Ladies and gentlemen, boarding has begun for ${airline.en} flight ${flight} to ${dest.en}. Would passengers please proceed to boarding gate ${gate}. Please have your boarding pass and identification ready. Thank you for your attention.`;
+      ru = `Уважаемые пассажиры!\nОбъявляется посадка на рейс ${airRu} ${flight} до ${dest.gen}.\nПросим пассажиров пройти к выходу на посадку номер ${gate} и\nПожалуйста, приготовьте посадочный талон и документ, удостоверяющий личность. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry!\nObyavlyayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}.\nProsim passazhirov proyti k vykhodu na posadku nomer ${gate} i\nPozhaluysta, prigotov'te posadochnyy talon i dokument, udostoveryayushchiy lichnost'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Ladies and gentlemen, boarding has begun for ${airline.en} flight ${flight} to ${dest.en}. Would passengers please proceed to boarding gate ${gate}. Please have your boarding pass and identification ready. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'boardingcont':
-      ru = `Уважаемые пассажиры!\nПродолжается посадка на рейс ${airRu} ${flight} до ${dest.gen}. Просим пассажиров, которые ещё не прошли на посадку, пройти к выходу номер ${gate}.`;
-      tl = `Uvazhayemyye passazhiry!\nProdolzhayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}. Prosim passazhirov, kotoryye yeshchyo ne proshli na posadku, proyti k vykhodu nomer ${gate}.`;
-      en = `Ladies and gentlemen, boarding is continuing for ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed to gate ${gate}.`;
+      ru = `Уважаемые пассажиры!\nПродолжается посадка на рейс ${airRu} ${flight} до ${dest.gen}. Просим пассажиров, которые ещё не прошли на посадку, пройти к выходу номер ${gate}. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry!\nProdolzhayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}. Prosim passazhirov, kotoryye yeshchyo ne proshli na posadku, proyti k vykhodu nomer ${gate}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Ladies and gentlemen, boarding is continuing for ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed to gate ${gate}. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'finalcall':
-      ru = `Внимание! Последний вызов для пассажиров рейса ${airRu} ${flight} до ${dest.gen}.. Пассажиры, которые ещё не прошли на посадку, просим незамедлительно пройти к выходу номер ${gate}. Посадка на рейс завершается через ${mins.n} ${mins.ru}.`;
-      tl = `Vnimaniye! Posledniy vyzov dlya passazhirov reysa ${airTl} ${flight} do ${dest.gtl}.. Passazhiry, kotoryye yeshchyo ne proshli na posadku, prosim nezamedlitel'no proyti k vykhodu nomer ${gate}. Posadka na reys zavershayetsya cherez ${mins.n} ${mins.tl}.`;
-      en = `Attention please. This is the final call for passengers of ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed immediately to gate ${gate}. Boarding will be completed in ${mins.n} ${mins.en}.`;
+      ru = `Внимание! Последний вызов для пассажиров рейса ${airRu} ${flight} до ${dest.gen}.. Пассажиры, которые ещё не прошли на посадку, просим незамедлительно пройти к выходу номер ${gate}. Посадка на рейс заканчивается через ${mins.n} ${mins.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Vnimaniye! Posledniy vyzov dlya passazhirov reysa ${airTl} ${flight} do ${dest.gtl}.. Passazhiry, kotoryye yeshchyo ne proshli na posadku, prosim nezamedlitel'no proyti k vykhodu nomer ${gate}. Posadka na reys zakanchivayetsya cherez ${mins.n} ${mins.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Attention please. This is the final call for passengers of ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed immediately to gate ${gate}. Boarding will be completed in ${mins.n} ${mins.en}. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'finalcallname':
-      ru = `Внимание! Последний вызов для ${gram.ru_word.toLowerCase()} ${nameJoined}, ${gram.ru_part} рейсом ${airRu} ${flight} до ${dest.gen}.\nПросим вас незамедлительно пройти к выходу номер ${gate}. Посадка на рейс завершается через ${mins.n} ${mins.ru}.`;
-      tl = `Vnimaniye! Posledniy vyzov dlya ${gram.tl_word.toLowerCase()} ${nameJoined}, ${gram.tl_part} reysom ${airTl} ${flight} do ${dest.gtl}.\nProsim vas nezamedlitel'no proyti k vykhodu nomer ${gate}. Posadka na reys zavershayetsya cherez ${mins.n} ${mins.tl}.`;
-      en = `Attention please. This is the final call for ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}. Please proceed immediately to gate ${gate}. Boarding will be completed in ${mins.n} ${mins.en}.`;
+      ru = `Внимание! Последний вызов для ${gram.ru_word.toLowerCase()} ${nameJoined}, ${gram.ru_part} рейсом ${airRu} ${flight} до ${dest.gen}.\nПросим вас незамедлительно пройти к выходу номер ${gate}. Посадка на рейс заканчивается через ${mins.n} ${mins.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Vnimaniye! Posledniy vyzov dlya ${gram.tl_word.toLowerCase()} ${nameJoined}, ${gram.tl_part} reysom ${airTl} ${flight} do ${dest.gtl}.\nProsim vas nezamedlitel'no proyti k vykhodu nomer ${gate}. Posadka na reys zakanchivayetsya cherez ${mins.n} ${mins.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Attention please. This is the final call for ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}. Please proceed immediately to gate ${gate}. Boarding will be completed in ${mins.n} ${mins.en}. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'gateclosing':
-      ru = `Уважаемые пассажиры! Посадка на рейс ${airRu} ${flight} до ${dest.gen} завершена. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Uvazhayemyye passazhiry! Posadka na reys ${airTl} ${flight} do ${dest.gtl} zavershena. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      ru = `Уважаемые пассажиры! Посадка на рейс ${airRu} ${flight} до ${dest.gen} закончилась. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry! Posadka na reys ${airTl} ${flight} do ${dest.gtl} zakonchilas'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
       en = `Ladies and gentlemen, boarding for ${airline.en} flight ${flight} to ${dest.en} is now complete. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'gatechange':
@@ -892,6 +924,23 @@ function copyText(text, msg){
     fallback();
   }
 }
+document.getElementById('copyBundle').addEventListener('click', ()=>{
+  const use = {ru:document.getElementById('bundleRu').checked, en:document.getElementById('bundleEn').checked, tl:document.getElementById('bundleTl').checked};
+  if(!use.ru && !use.en && !use.tl){
+    document.getElementById('copyMsg').textContent = 'เลือกภาษาอย่างน้อย 1 ภาษาก่อนนะ';
+    setTimeout(()=>{ document.getElementById('copyMsg').textContent=''; }, 2500);
+    return;
+  }
+  const parts = [['preboard','1. PRE-BOARDING'],['boarding','2. BOARDING'],['finalcall','3. FINAL CALL']].map(([id,title])=>{
+    const a = buildAnnouncement(id);
+    const blocks = [];
+    if(use.ru) blocks.push(a.ru);
+    if(use.en) blocks.push(a.en);
+    if(use.tl) blocks.push(a.tl);
+    return '=== ' + title + ' ===\n' + blocks.join('\n\n');
+  });
+  copyText(parts.join('\n\n\n'), 'คัดลอกครบ 3 ประกาศแล้ว ✓');
+});
 document.getElementById('copyRu').addEventListener('click', ()=>{
   copyText(document.getElementById('outRu').textContent, 'คัดลอกแล้ว ✓');
 });
@@ -949,7 +998,7 @@ document.getElementById('stopSpeak').addEventListener('click', ()=>{
 });
 
 // ---------- Init ----------
-document.getElementById('aeroflotPresetWrap').classList.toggle('hidden', document.getElementById('airline').value !== 'aeroflot');
+fillPresets(document.getElementById('airline').value);
 updateFieldVisibility();
 render();
 </script>
