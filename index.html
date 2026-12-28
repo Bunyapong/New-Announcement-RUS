@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>เครื่องมือสร้างประกาศภาษารัสเซีย</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,7 +191,7 @@
   .pill-en{background:var(--en-pill);color:var(--on-en-pill);}
   .pill-tl{background:var(--tl-pill);color:var(--on-tl-pill);}
   .res-bundle{background:var(--panel);border:2px dashed var(--line);}
-  .pill-bundle{background:var(--pink);color:#fff;}
+  .pill-bundle{background:var(--pink);color:var(--on-pink);}
   .bundle-opts{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 12px;}
   .bundle-opts .opt{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:700;color:var(--ink);}
   .bundle-opts input{width:auto;accent-color:var(--pink);}
@@ -249,9 +249,125 @@
     .two-col{grid-template-columns:1fr;}
     .panel{padding:16px;}
   }
+
+  /* ---------- gate chips ---------- */
+  .gate-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;}
+  .gate-chip{
+    min-height:46px;padding:6px 4px;border:2px solid var(--line);border-radius:14px;
+    background:var(--field);color:var(--ink);font-family:inherit;font-size:17px;font-weight:800;
+    cursor:pointer;box-shadow:0 3px 0 var(--pop);-webkit-tap-highlight-color:transparent;
+  }
+  .gate-chip.other{grid-column:span 2;font-size:14px;}
+  .gate-chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);}
+  .gate-chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+  .gate-sub{display:block;margin:12px 0 6px;font-size:12.5px;font-weight:800;color:var(--ink-soft);}
+
+  /* ---------- bottom action bar (phone) ---------- */
+  .actionbar{display:none;}
+
+  /* ---------- phone layout ---------- */
+  @media (max-width:640px){
+    body{font-size:16px;padding-inline:12px;padding-block:12px calc(96px + env(safe-area-inset-bottom));}
+    .top{margin-bottom:14px;gap:10px;}
+    .eyebrow,.subtitle{display:none;}
+    h1{font-size:21px;margin:0;}
+    .buddy{gap:10px;}
+    .mascot{width:64px;flex:0 0 64px;}
+    .bubble{font-size:13px;padding:7px 11px;}
+    .panel{padding:14px;border-radius:20px;}
+    .grid{gap:16px;}
+
+    .type-list{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;}
+    .type-btn{min-height:56px;padding:8px 10px;gap:8px;font-size:13.5px;border-radius:14px;}
+    .type-btn .ico{flex:0 0 30px;height:30px;font-size:17px;border-radius:10px;}
+    .type-btn .ru{display:none;}
+
+    label{font-size:14px;}
+    select,input[type="text"],textarea{min-height:50px;font-size:17px;padding:12px 14px;}
+    .two-col{grid-template-columns:1fr;}
+    #gateOldNewWrap .two-col{gap:0;}
+
+    .res{padding:12px 14px 14px;border-radius:18px;}
+    .res-text{font-size:18px;}
+    .res .btn{min-height:40px;}
+    .btn{min-height:44px;padding:10px 16px;font-size:14.5px;}
+    .rate{min-height:44px;}
+    .bundle-opts .opt{min-height:40px;font-size:15px;}
+    .bundle-opts input{width:20px;height:20px;}
+    #copyBundle{width:100%;}
+    /* speak/stop live in the bottom bar on phones */
+    #speakRu,#stopSpeak{display:none;}
+
+    .copy-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;padding:8px 16px;font-size:14px;box-shadow:0 4px 12px var(--pop);max-width:90vw;text-align:center;}
+    .actionbar{
+      display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      background:var(--panel);border-top:2px solid var(--line);
+      box-shadow:0 -4px 14px var(--pop);
+    }
+    .actionbar .btn{flex:1;min-height:52px;font-size:15px;padding:8px 6px;}
+    .actionbar .btn-speak{flex:1.6;}
+    .actionbar .btn-stop{flex:0 0 60px;}
+  }
   @media (prefers-reduced-motion: reduce){
     .m-bob,.m-eyes,.m-prop,.m-cloud-a,.m-cloud-b{animation:none;}
     .type-btn,.btn{transition:none;}
+  }
+
+  /* =====================================================================
+     THEME v18 — cute sky: mascot "น้องบิน" back, pastel sky header card,
+     softer sticker cards. Layout classes and JS hooks unchanged.
+     ===================================================================== */
+  :root{ --sky1:#BFE3FF; --sky2:#FFE3EE; --tile:#FFFFFF; --tile-ink:#2F7BE5; }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --sky1:#1E3566; --sky2:#3A2448; --tile:#1F3157; --tile-ink:#9CC8FF; }
+  }
+  :root[data-theme="dark"]{ --sky1:#1E3566; --sky2:#3A2448; --tile:#1F3157; --tile-ink:#9CC8FF; }
+
+  /* header becomes a rounded sky card with clouds behind the mascot */
+  .top{
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,var(--sky1) 0%,var(--sky2) 100%);
+    border:2px solid var(--line);border-radius:26px;padding:16px 18px;
+    box-shadow:0 5px 0 var(--pop);
+  }
+  .top::before,.top::after{
+    content:"";position:absolute;border-radius:999px;background:var(--m-cloud);opacity:0.55;pointer-events:none;
+  }
+  .top::before{width:120px;height:34px;right:-20px;top:14px;}
+  .top::after{width:90px;height:26px;left:-18px;bottom:12px;}
+  .top-text,.buddy{position:relative;z-index:1;}
+  .eyebrow{background:var(--panel);color:var(--blue);box-shadow:0 2px 0 var(--pop);}
+
+  /* section heading for results with a little sparkle */
+  .board-title::after{content:" ✨";}
+
+  /* RU card: big friendly sticker */
+  .res-ru{border-width:3px;}
+  .res-ru .res-text{font-size:19px;}
+
+  /* flight letters as cute luggage tags */
+  .chip{
+    background:var(--tile);border:2px solid var(--chip-line);border-radius:14px;
+    box-shadow:0 3px 0 var(--pop);min-width:56px;padding:7px 10px;
+  }
+  .chip .char{color:var(--tile-ink);font-family:var(--font-display);font-size:15px;}
+
+  /* chips + buttons a touch rounder */
+  .gate-chip{border-radius:16px;font-family:var(--font-display);}
+  .gate-chip[aria-pressed="true"]{box-shadow:0 3px 0 rgba(0,0,0,0.18);}
+  .type-btn.active .ico{background:rgba(255,255,255,0.25);}
+
+  @media (max-width:640px){
+    .top{margin-bottom:14px;padding:12px 14px;gap:6px;border-radius:22px;}
+    /* mascot back and bigger on phones, chatting next to the title */
+    .buddy{order:-1;flex-direction:row-reverse;width:100%;justify-content:flex-start;gap:10px;}
+    .mascot{width:96px;flex:0 0 96px;}
+    .bubble{font-size:13.5px;padding:8px 12px;}
+    .eyebrow{display:inline-block;font-size:10.5px;padding:2px 10px;margin-bottom:6px;}
+    h1{font-size:20px;}
+    .actionbar{border-top:2px solid var(--line);border-radius:22px 22px 0 0;}
+    .actionbar .btn{border-radius:18px;}
   }
 </style>
 </head>
@@ -331,7 +447,7 @@
 
       <div class="field" id="flightWrap">
         <label for="flight">เลขที่เที่ยวบิน / Номер рейса</label>
-        <input type="text" id="flight" placeholder="เช่น SU637" value="SU637">
+        <input type="text" id="flight" placeholder="เช่น SU637" value="SU637" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
         <p class="hint">พิมพ์รหัสสายการบิน+เลขเที่ยวบินติดกัน ระบบจะแยกตัวอักษร/ตัวเลขให้อ่านทีละตัวด้านล่างบอร์ด</p>
       </div>
 
@@ -361,7 +477,7 @@
 
       <div class="field hidden" id="minutesWrap">
         <label for="minutes">ปิดประตูอีกกี่นาที / Через сколько минут</label>
-        <input type="text" id="minutes" inputmode="numeric" placeholder="เช่น 5" value="5">
+        <input type="text" id="minutes" inputmode="numeric" pattern="[0-9]*" placeholder="เช่น 5" value="5">
       </div>
 
       <div class="field hidden" id="gateOldNewWrap">
@@ -374,10 +490,26 @@
 
       <div class="field hidden" id="nameWrap">
         <label for="pname">ชื่อผู้โดยสาร (ตามหน้าตั๋ว/พาสปอร์ต)</label>
-        <textarea id="pname" rows="5" placeholder="พิมพ์ชื่อผู้โดยสาร ชื่อละบรรทัด">BUNYAPONG INTHAWONG
-KETSIREE
-SALINSIRA</textarea>
+        <textarea id="pname" rows="5" placeholder="พิมพ์ชื่อผู้โดยสาร ชื่อละบรรทัด"></textarea>
         <p class="hint">ใส่ได้หลายคน พิมพ์ชื่อละบรรทัด (กด Enter ขึ้นบรรทัดใหม่) หรือคั่นด้วยจุลภาคก็ได้ ระบบจะผันไวยากรณ์เป็นพหูพจน์ให้อัตโนมัติ และใส่ชื่อตามที่พิมพ์ ไม่แปลงเป็นอักษรซีริลลิก (เหมือนที่สนามบินประกาศจริง)</p>
+      </div>
+
+      <div class="field hidden" id="pagingReasonWrap">
+        <label>เรียกเรื่องอะไร</label>
+        <div class="gate-chips" role="group" aria-label="เรียกเรื่องอะไร" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="gate-chip reason-chip" data-r="bir" aria-pressed="true">🧳 BIR สัมภาระ</button>
+          <button type="button" class="gate-chip reason-chip" data-r="seat" aria-pressed="false">💺 ที่นั่ง</button>
+          <button type="button" class="gate-chip reason-chip" data-r="docs" aria-pressed="false">🛂 เอกสาร</button>
+          <button type="button" class="gate-chip reason-chip" data-r="none" aria-pressed="false">🔔 เรียกชื่ออย่างเดียว</button>
+        </div>
+      </div>
+
+      <div class="field hidden" id="refreshLocWrap">
+        <label>จุดแจกน้ำ/อาหาร</label>
+        <div class="gate-chips" role="group" aria-label="จุดแจกน้ำ/อาหาร" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="gate-chip loc-chip" data-loc="gate" aria-pressed="true">🚪 ที่เกท</button>
+          <button type="button" class="gate-chip loc-chip" data-loc="upstairs" aria-pressed="false">⬆️ ชั้นบน (ชั้น 4)</button>
+        </div>
       </div>
 
       <div class="field hidden" id="reasonWrap">
@@ -466,6 +598,12 @@ SALINSIRA</textarea>
     </div>
   </div>
 
+  <nav class="actionbar" aria-label="ปุ่มลัด">
+    <button class="btn btn-pink btn-speak" id="barSpeak" type="button">🔊 พูดประกาศ</button>
+    <button class="btn btn-stop" id="barStop" type="button" aria-label="หยุดพูด">⏹</button>
+    <button class="btn" id="barCopy" type="button">📋 คัดลอก RU</button>
+  </nav>
+
   <footer>
     หมายเหตุ: คำแปล/การผันคำในภาษารัสเซียเป็นแบบมาตรฐานสำหรับประกาศสนามบินทั่วไป หากเลือก "อื่นๆ" กรุณาตรวจสอบรูปแบบไวยากรณ์กับเจ้าหน้าที่ที่พูดภาษารัสเซียก่อนใช้จริงหากเป็นไปได้
   </footer>
@@ -475,22 +613,9 @@ SALINSIRA</textarea>
 <script>
 // ---------- Data ----------
 const AIRLINES = [
-  {id:'aeroflot', rus:true, ru:'Аэрофлот', tl:'Aeroflot'},
-  {id:'s7', rus:true, ru:'С7 Эйрлайнс', tl:'S7 Airlines'},
-  {id:'rossiya', rus:true, ru:'Россия', tl:'Rossiya Airlines'},
-  {id:'ural', rus:true, ru:'Уральские авиалинии', tl:'Ural Airlines'},
-  {id:'nordwind', rus:true, ru:'Nordwind Airlines', tl:'Nordwind Airlines'},
-  {id:'azur', rus:true, ru:'Азур Эйр', tl:'Azur Air'},
-  {id:'ikar', rus:true, ru:'Икар', tl:'Ikar (Pegas Fly)'},
-  {id:'yakutia', rus:true, ru:'Якутия', tl:'Yakutiya Airlines'},
-  {id:'pobeda', rus:true, ru:'Победа', tl:'Pobeda'},
-  {id:'utair', rus:true, ru:'ЮТэйр', tl:'UTair'},
-  {id:'mahan', ru:'Махан Эйр', tl:'Mahan Air'},
-  {id:'edelweiss', ru:'Эдельвейс Эйр', tl:'Edelweiss Air'},
-  {id:'swiss', ru:'Свисс', tl:'Swiss International Air Lines'},
-  {id:'belavia', ru:'Белавиа', tl:'Belavia', en:'Belavia'},
-  {id:'thai', ru:'Thai Airways', tl:'Thai Airways'},
-  {id:'other', custom:true, label:'อื่นๆ (พิมพ์เอง) / Другая'}
+  {id:'aeroflot', rus:true, ru:'Аэрофлот', tl:'Aeroflot', enFull:'Aeroflot Russian Airlines'},
+  {id:'belavia', ru:'Белавиа', tl:'Belavia', en:'Belavia', enFull:'Belavia Belarusian Airlines'},
+  {id:'mahan', ru:'Махан Эйр', tl:'Mahan Air'}
 ];
 
 const DESTINATIONS = [
@@ -526,7 +651,7 @@ const REASONS = [
 ];
 
 const TYPES = [
-  {id:'bir', th:'เรียกผู้โดยสารเรื่องสัมภาระ', ru:'BIR — вызов по багажу', fields:['airline','flight','dest','gate','name']},
+  {id:'paging', th:'เรียกผู้โดยสาร (BIR / ที่นั่ง / เอกสาร / เรียกชื่อ)', ru:'Вызов пассажира', fields:['airline','flight','dest','gate','name','pagingReason']},
   {id:'preboard', th:'เชิญขึ้นเครื่องล่วงหน้า (Pre-boarding)', ru:'Предварительная посадка', fields:['airline','flight','dest','gate']},
   {id:'boarding', th:'เชิญขึ้นเครื่อง (Boarding)', ru:'Объявляется посадка', fields:['airline','flight','dest','gate']},
   {id:'boardingcont', th:'เชิญขึ้นเครื่องต่อเนื่อง (Boarding continuing)', ru:'Продолжается посадка', fields:['airline','flight','dest','gate']},
@@ -535,8 +660,7 @@ const TYPES = [
   {id:'gateclosing', th:'ปิดประตูขึ้นเครื่อง (Gate closing)', ru:'Посадка завершена', fields:['airline','flight','dest']},
   {id:'gatechange', th:'เปลี่ยนประตูขึ้นเครื่อง', ru:'Изменение выхода', fields:['airline','flight','dest','gateOldNew']},
   {id:'delay', th:'ประกาศเที่ยวบินล่าช้า', ru:'Задержка рейса', fields:['airline','flight','dest','reason']},
-  {id:'refresh', th:'แจกน้ำ/อาหาร (ระหว่างล่าช้า)', ru:'Напитки и закуски', fields:['airline','flight','dest','gate']},
-  {id:'paging', th:'เรียกผู้โดยสารทั่วไป', ru:'Общий вызов пассажира', fields:['airline','flight','dest','gate','name']}
+  {id:'refresh', th:'แจกน้ำ/อาหาร (ระหว่างล่าช้า)', ru:'Напитки и закуски', fields:['airline','flight','dest','gate','refreshLoc']}
 ];
 
 const LETTERS = {
@@ -553,7 +677,9 @@ const DIGITS = {
 };
 
 // ---------- State ----------
-let currentType = 'bir';
+let currentType = 'paging';
+let pagingReason = 'bir';
+let refreshLoc = 'gate';
 
 // ---------- Populate selects ----------
 function fillSelect(sel, list){
@@ -585,7 +711,7 @@ const MASCOT_SAY = {
   gatechange:'เปลี่ยนเกทแล้ว ใส่เกทเก่าและใหม่ให้ครบน้า',
   delay:'เที่ยวบินล่าช้า เลือกสาเหตุให้หน่อยนะ',
   refresh:'แจกน้ำแจกขนมให้ผู้โดยสารจ้า',
-  paging:'เรียกชื่อผู้โดยสาร ใส่ได้หลายชื่อเลย'
+  paging:'เรียกผู้โดยสาร เลือกเรื่องที่เรียกได้เลยนะ'
 };
 let mascotTimer = null;
 function setMascot(msg, temporary){
@@ -630,6 +756,9 @@ function updateFieldVisibility(){
   document.getElementById('gateOldNewWrap').classList.toggle('hidden', !has('gateOldNew'));
   document.getElementById('nameWrap').classList.toggle('hidden', !has('name'));
   document.getElementById('reasonWrap').classList.toggle('hidden', !has('reason'));
+  document.getElementById('refreshLocWrap').classList.toggle('hidden', !has('refreshLoc'));
+  document.getElementById('pagingReasonWrap').classList.toggle('hidden', !has('pagingReason'));
+  if(has('refreshLoc') && refreshLoc === 'upstairs') document.getElementById('gateWrap').classList.add('hidden');
   document.getElementById('minutesWrap').classList.toggle('hidden', !has('minutes'));
 }
 
@@ -729,7 +858,7 @@ function getAirline(){
     };
   }
   const a = AIRLINES.find(x=>x.id===sel);
-  return {ru:a.ru, tl:a.tl, en:a.tl, rus:!!a.rus};
+  return {ru:a.ru, tl:a.tl, en:a.tl, enFull:a.enFull||a.tl, rus:!!a.rus};
 }
 function getDest(){
   const sel = document.getElementById('dest').value;
@@ -803,65 +932,89 @@ function buildAnnouncement(typeArg){
   const airRu = (airline.rus ? 'Российской авиакомпании' : 'авиакомпании') + ' “' + airline.ru + '”';
   const airTl = (airline.rus ? 'Rossiyskoy aviakompanii' : 'aviakompanii') + ' “' + airline.tl + '”';
   const mins = minutesForms(document.getElementById('minutes').value);
+  // gates 81–84 are downstairs: add a note in the editable (non-staff) templates
+  const LOWER_GATES = ['81','82','83','84'];
+  const isLower = g => LOWER_GATES.includes(String(g).trim());
+  const gx = g => ({
+    ru: g + (isLower(g) ? ' на нижнем этаже' : ''),
+    tl: g + (isLower(g) ? ' na nizhnem etazhe' : ''),
+    en: g + (isLower(g) ? ' downstairs' : '')
+  });
+  const gateX = gx(gate), gateNewX = gx(gateNew);
+  // editable (non-staff) templates: lowercase + «» quotes
+  const airRu2 = (airline.rus ? 'российской авиакомпании' : 'авиакомпании') + ' «' + airline.ru + '»';
+  const airTl2 = (airline.rus ? 'rossiyskoy aviakompanii' : 'aviakompanii') + ' «' + airline.tl + '»';
 
   let ru = '', tl = '', en = '';
 
   switch(type){
     case 'bir':
-      ru = `Уважаемые пассажиры, внимание! ${gram.ru_word} ${nameJoined}, ${gram.ru_part} рейсом ${airline.ru} ${flight} до ${dest.gen}, просим подойти к сотруднику у выхода на посадку номер ${gate} по вопросу багажа. Благодарим за внимание.`;
-      tl = `Uvazhayemyye passazhiry, vnimaniye! ${gram.tl_word} ${nameJoined}, ${gram.tl_part} reysom ${airline.tl} ${flight} do ${dest.gtl}, prosim podoyti k sotrudniku u vykhoda na posadku nomer ${gate} po voprosu bagazha. Blagodarim za vnimaniye.`;
-      en = `Ladies and gentlemen, may I have your attention please. Would ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}, please contact our ground staff at gate ${gate} regarding your baggage. Thank you.`;
+      ru = `Уважаемые пассажиры, внимание! ${gram.ru_word} ${nameJoined}, ${gram.ru_part} рейсом ${flight} ${airRu2} до ${dest.gen}, просим подойти к сотруднику у выхода на посадку номер ${gateX.ru} по вопросу багажа. Благодарим за внимание.`;
+      tl = `Uvazhayemyye passazhiry, vnimaniye! ${gram.tl_word} ${nameJoined}, ${gram.tl_part} reysom ${flight} ${airTl2} do ${dest.gtl}, prosim podoyti k sotrudniku u vykhoda na posadku nomer ${gateX.tl} po voprosu bagazha. Blagodarim za vnimaniye.`;
+      en = `Ladies and gentlemen, may I have your attention please. Would ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}, please contact our ground staff at gate ${gateX.en} regarding your baggage. Thank you.`;
       break;
     case 'preboard':
-      ru = `Уважаемые пассажиры!\nПосадка на рейс ${flight} ${airRu} до ${dest.gen} начнётся через несколько минут. Пассажиры с приоритетной посадкой, нуждающиеся в дополнительной помощи, и пассажиры с детьми приглашаются на предварительную посадку.\nПросим пассажиров пройти к выходу на посадку номер ${gate} и\nПожалуйста, приготовьте посадочный талон и документ, удостоверяющий личность. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Uvazhayemyye passazhiry!\nPosadka na reys ${flight} ${airTl} do ${dest.gtl} nachnyotsya cherez neskol'ko minut. Passazhiry s prioritetnoy posadkoy, nuzhdayushchiyesya v dopolnitel'noy pomoshchi, i passazhiry s det'mi priglashayutsya na predvaritel'nuyu posadku.\nProsim passazhirov proyti k vykhodu na posadku nomer ${gate} i\nPozhaluysta, prigotov'te posadochnyy talon i dokument, udostoveryayushchiy lichnost'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
-      en = `Ladies and gentlemen, boarding for ${airline.en} flight ${flight} to ${dest.en} will begin in a few minutes. Passengers with priority boarding, passengers requiring special assistance, and passengers travelling with children are invited to board now. Would passengers please proceed to boarding gate ${gate}. Please have your boarding pass and identification ready. Thank you for your attention. We wish you a pleasant flight!`;
+      ru = `Уважаемые пассажиры!\nПосадка на рейс ${flight} ${airRu} до ${dest.gen} начнётся через несколько минут. Пассажиры с приоритетной посадкой, нуждающиеся в дополнительной помощи, и пассажиры с детьми приглашаются на предварительную посадку.\nПросим пассажиров пройти к выходу на посадку номер ${gateX.ru} и\nПожалуйста, приготовьте посадочный талон и документ, удостоверяющий личность. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry!\nPosadka na reys ${flight} ${airTl} do ${dest.gtl} nachnyotsya cherez neskol'ko minut. Passazhiry s prioritetnoy posadkoy, nuzhdayushchiyesya v dopolnitel'noy pomoshchi, i passazhiry s det'mi priglashayutsya na predvaritel'nuyu posadku.\nProsim passazhirov proyti k vykhodu na posadku nomer ${gateX.tl} i\nPozhaluysta, prigotov'te posadochnyy talon i dokument, udostoveryayushchiy lichnost'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Ladies and gentlemen, boarding for ${airline.en} flight ${flight} to ${dest.en} will begin in a few minutes. Passengers with priority boarding, passengers requiring special assistance, and passengers travelling with children are invited to board now. Would passengers please proceed to boarding gate ${gateX.en}. Please have your boarding pass and identification ready. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'boarding':
-      ru = `Уважаемые пассажиры!\nОбъявляется посадка на рейс ${airRu} ${flight} до ${dest.gen}.\nПросим пассажиров пройти к выходу на посадку номер ${gate} и\nПожалуйста, приготовьте посадочный талон и документ, удостоверяющий личность. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Uvazhayemyye passazhiry!\nObyavlyayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}.\nProsim passazhirov proyti k vykhodu na posadku nomer ${gate} i\nPozhaluysta, prigotov'te posadochnyy talon i dokument, udostoveryayushchiy lichnost'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
-      en = `Ladies and gentlemen, boarding has begun for ${airline.en} flight ${flight} to ${dest.en}. Would passengers please proceed to boarding gate ${gate}. Please have your boarding pass and identification ready. Thank you for your attention. We wish you a pleasant flight!`;
+      ru = `Уважаемые пассажиры!\nОбъявляется посадка на рейс ${airRu} ${flight} до ${dest.gen}.\nПросим пассажиров пройти к выходу на посадку номер ${gateX.ru} и\nПожалуйста, приготовьте посадочный талон и документ, удостоверяющий личность. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry!\nObyavlyayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}.\nProsim passazhirov proyti k vykhodu na posadku nomer ${gateX.tl} i\nPozhaluysta, prigotov'te posadochnyy talon i dokument, udostoveryayushchiy lichnost'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Ladies and gentlemen, boarding has begun for ${airline.en} flight ${flight} to ${dest.en}. Would passengers please proceed to boarding gate ${gateX.en}. Please have your boarding pass and identification ready. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'boardingcont':
-      ru = `Уважаемые пассажиры!\nПродолжается посадка на рейс ${airRu} ${flight} до ${dest.gen}. Просим пассажиров, которые ещё не прошли на посадку, пройти к выходу номер ${gate}. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Uvazhayemyye passazhiry!\nProdolzhayetsya posadka na reys ${airTl} ${flight} do ${dest.gtl}. Prosim passazhirov, kotoryye yeshchyo ne proshli na posadku, proyti k vykhodu nomer ${gate}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
-      en = `Ladies and gentlemen, boarding is continuing for ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed to gate ${gate}. Thank you for your attention. We wish you a pleasant flight!`;
+      ru = `Уважаемые пассажиры!\nПродолжается посадка на рейс ${flight} ${airRu2} до ${dest.gen}. Просим пассажиров, которые ещё не прошли на посадку, пройти к выходу номер ${gateX.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry!\nProdolzhayetsya posadka na reys ${flight} ${airTl2} do ${dest.gtl}. Prosim passazhirov, kotoryye yeshchyo ne proshli na posadku, proyti k vykhodu nomer ${gateX.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Ladies and gentlemen, boarding is continuing for ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed to gate ${gateX.en}. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'finalcall':
-      ru = `Внимание! Последний вызов для пассажиров рейса ${airRu} ${flight} до ${dest.gen}.. Пассажиры, которые ещё не прошли на посадку, просим незамедлительно пройти к выходу номер ${gate}. Посадка на рейс заканчивается через ${mins.n} ${mins.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Vnimaniye! Posledniy vyzov dlya passazhirov reysa ${airTl} ${flight} do ${dest.gtl}.. Passazhiry, kotoryye yeshchyo ne proshli na posadku, prosim nezamedlitel'no proyti k vykhodu nomer ${gate}. Posadka na reys zakanchivayetsya cherez ${mins.n} ${mins.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
-      en = `Attention please. This is the final call for passengers of ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed immediately to gate ${gate}. Boarding will be completed in ${mins.n} ${mins.en}. Thank you for your attention. We wish you a pleasant flight!`;
+      ru = `Внимание! Последний вызов для пассажиров рейса ${airRu} ${flight} до ${dest.gen}.. Пассажиры, которые ещё не прошли на посадку, просим незамедлительно пройти к выходу номер ${gateX.ru}. Посадка на рейс заканчивается через ${mins.n} ${mins.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Vnimaniye! Posledniy vyzov dlya passazhirov reysa ${airTl} ${flight} do ${dest.gtl}.. Passazhiry, kotoryye yeshchyo ne proshli na posadku, prosim nezamedlitel'no proyti k vykhodu nomer ${gateX.tl}. Posadka na reys zakanchivayetsya cherez ${mins.n} ${mins.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Attention please. This is the final call for passengers of ${airline.en} flight ${flight} to ${dest.en}. Passengers who have not yet boarded, please proceed immediately to gate ${gateX.en}. Boarding will be completed in ${mins.n} ${mins.en}. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'finalcallname':
-      ru = `Внимание! Последний вызов для ${gram.ru_word.toLowerCase()} ${nameJoined}, ${gram.ru_part} рейсом ${airRu} ${flight} до ${dest.gen}.\nПросим вас незамедлительно пройти к выходу номер ${gate}. Посадка на рейс заканчивается через ${mins.n} ${mins.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Vnimaniye! Posledniy vyzov dlya ${gram.tl_word.toLowerCase()} ${nameJoined}, ${gram.tl_part} reysom ${airTl} ${flight} do ${dest.gtl}.\nProsim vas nezamedlitel'no proyti k vykhodu nomer ${gate}. Posadka na reys zakanchivayetsya cherez ${mins.n} ${mins.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
-      en = `Attention please. This is the final call for ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}. Please proceed immediately to gate ${gate}. Boarding will be completed in ${mins.n} ${mins.en}. Thank you for your attention. We wish you a pleasant flight!`;
+      ru = `Внимание! Последний вызов для ${gram.ru_word.toLowerCase()} ${nameJoined}, ${gram.ru_part} рейсом ${flight} ${airRu2} до ${dest.gen}.\nПросим вас незамедлительно пройти к выходу номер ${gateX.ru}. Посадка на рейс заканчивается через ${mins.n} ${mins.ru}. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Vnimaniye! Posledniy vyzov dlya ${gram.tl_word.toLowerCase()} ${nameJoined}, ${gram.tl_part} reysom ${flight} ${airTl2} do ${dest.gtl}.\nProsim vas nezamedlitel'no proyti k vykhodu nomer ${gateX.tl}. Posadka na reys zakanchivayetsya cherez ${mins.n} ${mins.tl}. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      en = `Attention please. This is the final call for ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}. Please proceed immediately to gate ${gateX.en}. Boarding will be completed in ${mins.n} ${mins.en}. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'gateclosing':
-      ru = `Уважаемые пассажиры! Посадка на рейс ${airRu} ${flight} до ${dest.gen} закончилась. Спасибо за внимание. Желаем вам приятного полёта!`;
-      tl = `Uvazhayemyye passazhiry! Posadka na reys ${airTl} ${flight} do ${dest.gtl} zakonchilas'. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
+      ru = `Уважаемые пассажиры! Посадка на рейс ${flight} ${airRu2} до ${dest.gen} закончена. Спасибо за внимание. Желаем вам приятного полёта!`;
+      tl = `Uvazhayemyye passazhiry! Posadka na reys ${flight} ${airTl2} do ${dest.gtl} zakonchena. Spasibo za vnimaniye. Zhelayem vam priyatnogo polyota!`;
       en = `Ladies and gentlemen, boarding for ${airline.en} flight ${flight} to ${dest.en} is now complete. Thank you for your attention. We wish you a pleasant flight!`;
       break;
     case 'gatechange':
-      ru = `Уважаемые пассажиры, внимание! Для рейса ${airline.ru} ${flight} до ${dest.gen} выход на посадку изменён с номера ${gateOld} на номер ${gateNew}. Просим всех пассажиров пройти к выходу номер ${gateNew}. Приносим извинения за неудобства. Благодарим за внимание.`;
-      tl = `Uvazhayemyye passazhiry, vnimaniye! Dlya reysa ${airline.tl} ${flight} do ${dest.gtl} vykhod na posadku izmenon s nomera ${gateOld} na nomer ${gateNew}. Prosim vsekh passazhirov proyti k vykhodu nomer ${gateNew}. Prinosim izvineniya za neudobstva. Blagodarim za vnimaniye.`;
-      en = `Ladies and gentlemen, may I have your attention please. The boarding gate for ${airline.en} flight ${flight} to ${dest.en} has been changed from gate ${gateOld} to gate ${gateNew}. Would all passengers please proceed to gate ${gateNew}. We apologize for the inconvenience. Thank you.`;
+      ru = `Уважаемые пассажиры, внимание! Для рейса ${flight} ${airRu2} до ${dest.gen} выход на посадку изменён с номера ${gateOld} на номер ${gateNew}. Просим всех пассажиров пройти к выходу номер ${gateNewX.ru}. Приносим извинения за неудобства. Благодарим за внимание.`;
+      tl = `Uvazhayemyye passazhiry, vnimaniye! Dlya reysa ${flight} ${airTl2} do ${dest.gtl} vykhod na posadku izmenyon s nomera ${gateOld} na nomer ${gateNew}. Prosim vsekh passazhirov proyti k vykhodu nomer ${gateNewX.tl}. Prinosim izvineniya za neudobstva. Blagodarim za vnimaniye.`;
+      en = `Ladies and gentlemen, may I have your attention please. The boarding gate for ${airline.en} flight ${flight} to ${dest.en} has been changed from gate ${gateOld} to gate ${gateNew}. Would all passengers please proceed to gate ${gateNewX.en}. We apologize for the inconvenience. Thank you.`;
       break;
     case 'delay':
-      ru = `Внимание! Авиакомпания ${airline.ru} сообщает о задержке рейса ${flight} до ${dest.gen} по причине ${reason.ru}. Дополнительная информация будет объявлена дополнительно. Приносим извинения за доставленные неудобства.`;
-      tl = `Vnimaniye! Aviakompaniya ${airline.tl} soobshchayet o zaderzhke reysa ${flight} do ${dest.gtl} po prichine ${reason.tl}. Dopolnitel'naya informatsiya budet obyavlena dopolnitel'no. Prinosim izvineniya za dostavlennyye neudobstva.`;
+      ru = `Внимание! Авиакомпания «${airline.ru}» сообщает о задержке рейса ${flight} до ${dest.gen} по причине ${reason.ru}. Дополнительная информация будет объявлена позднее. Приносим извинения за доставленные неудобства.`;
+      tl = `Vnimaniye! Aviakompaniya «${airline.tl}» soobshchayet o zaderzhke reysa ${flight} do ${dest.gtl} po prichine ${reason.tl}. Dopolnitel'naya informatsiya budet ob'yavlena pozdneye. Prinosim izvineniya za dostavlennyye neudobstva.`;
       en = `Attention please. ${airline.en} regrets to announce the delay of flight ${flight} to ${dest.en} due to ${reason.en}. Further information will be announced shortly. We apologize for any inconvenience.`;
       break;
-    case 'refresh':
-      ru = `Уважаемые пассажиры рейса ${airline.ru} ${flight} до ${dest.gen}! Приглашаем вас подойти к сотруднику у выхода номер ${gate} для получения напитков и закусок. От имени авиакомпании ${airline.ru} приносим извинения за задержку рейса. Благодарим за внимание.`;
-      tl = `Uvazhayemyye passazhiry reysa ${airline.tl} ${flight} do ${dest.gtl}! Priglashayem vas podoyti k sotrudniku u vykhoda nomer ${gate} dlya polucheniya napitkov i zakusok. Ot imeni aviakompanii ${airline.tl} prinosim izvineniya za zaderzhku reysa. Blagodarim za vnimaniye.`;
-      en = `Ladies and gentlemen, passengers of ${airline.en} flight ${flight} to ${dest.en}, please contact our ground staff at gate ${gate} for complimentary drinks and snacks. On behalf of ${airline.en}, we apologize for the delay. Thank you.`;
+    case 'refresh': {
+      const up = refreshLoc === 'upstairs';
+      const locRu = up ? 'на четвёртом этаже (наверху)' : `у выхода номер ${gateX.ru}`;
+      const locTl = up ? 'na chetvyortom etazhe (naverkhu)' : `u vykhoda nomer ${gateX.tl}`;
+      const locEn = up ? 'on the fourth floor, upstairs' : `at gate ${gateX.en}`;
+      ru = `Уважаемые пассажиры, внимание! В связи с задержкой рейса ${flight} ${airRu2} до ${dest.gen} приглашаем всех пассажиров получить бесплатные напитки и закуски ${locRu}. От имени авиакомпании «${airline.ru}» приносим извинения за доставленные неудобства. Благодарим за внимание.`;
+      tl = `Uvazhayemyye passazhiry, vnimaniye! V svyazi s zaderzhkoy reysa ${flight} ${airTl2} do ${dest.gtl} priglashayem vsekh passazhirov poluchit' besplatnyye napitki i zakuski ${locTl}. Ot imeni aviakompanii «${airline.tl}» prinosim izvineniya za dostavlennyye neudobstva. Blagodarim za vnimaniye.`;
+      en = `Ladies and gentlemen, may I have your attention, please. Due to the delay of ${airline.enFull} flight ${flight} to ${dest.en}, we would like to offer complimentary refreshments to all passengers. Please collect them from our ground staff ${locEn}. On behalf of ${airline.enFull}, we apologize for any inconvenience. Thank you.`;
       break;
-    case 'paging':
-      ru = `Уважаемые пассажиры, внимание! ${gram.ru_word} ${nameJoined}, ${gram.ru_part} рейсом ${airline.ru} ${flight} до ${dest.gen}, просим подойти к сотруднику у выхода на посадку номер ${gate}. Благодарим за внимание.`;
-      tl = `Uvazhayemyye passazhiry, vnimaniye! ${gram.tl_word} ${nameJoined}, ${gram.tl_part} reysom ${airline.tl} ${flight} do ${dest.gtl}, prosim podoyti k sotrudniku u vykhoda na posadku nomer ${gate}. Blagodarim za vnimaniye.`;
-      en = `Ladies and gentlemen, may I have your attention please. Would ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}, please contact our ground staff at gate ${gate}. Thank you.`;
+    }
+    case 'paging': {
+      const P = {
+        bir:  {ru:' по вопросу багажа', tl:' po voprosu bagazha', en:' regarding your baggage'},
+        seat: {ru:' по вопросу вашего места', tl:' po voprosu vashego mesta', en:' regarding your seat'},
+        docs: {ru:' по вопросу ваших документов', tl:' po voprosu vashikh dokumentov', en:' regarding your travel documents'},
+        none: {ru:'', tl:'', en:''}
+      }[pagingReason] || {ru:'', tl:'', en:''};
+      ru = `Уважаемые пассажиры, внимание! ${gram.ru_word} ${nameJoined}, ${gram.ru_part} рейсом ${flight} ${airRu2} до ${dest.gen}, просим подойти к сотруднику у выхода на посадку номер ${gateX.ru}${P.ru}. Благодарим за внимание.`;
+      tl = `Uvazhayemyye passazhiry, vnimaniye! ${gram.tl_word} ${nameJoined}, ${gram.tl_part} reysom ${flight} ${airTl2} do ${dest.gtl}, prosim podoyti k sotrudniku u vykhoda na posadku nomer ${gateX.tl}${P.tl}. Blagodarim za vnimaniye.`;
+      en = `Ladies and gentlemen, may I have your attention please. Would ${enPax} ${nameJoined}, travelling on ${airline.en} flight ${flight} to ${dest.en}, please contact our ground staff at gate ${gateX.en}${P.en}. Thank you.`;
       break;
+    }
   }
   return {ru, tl, en, flight};
 }
@@ -996,6 +1149,75 @@ document.getElementById('speakRu').addEventListener('click', ()=>{
 document.getElementById('stopSpeak').addEventListener('click', ()=>{
   if('speechSynthesis' in window){ window.speechSynthesis.cancel(); }
 });
+
+// ---------- Gate pickers (tap buttons + type your own) ----------
+const GATES = ['7','8','9','10','11','12','14','15','81','82','83','84'];
+function makeGatePicker(inputId, defaultGate, subLabel){
+  const input = document.getElementById(inputId);
+  const box = document.createElement('div');
+  input.parentNode.insertBefore(box, input);
+  if(subLabel){
+    const sl = document.createElement('span');
+    sl.className = 'gate-sub'; sl.textContent = subLabel;
+    box.appendChild(sl);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'gate-chips';
+  grid.setAttribute('role','group');
+  grid.setAttribute('aria-label', subLabel || 'หมายเลขเกท');
+  box.appendChild(grid);
+  const buttons = [];
+  function select(val){
+    buttons.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v === val)));
+    if(val === 'other'){
+      input.classList.remove('hidden');
+      if(GATES.includes(input.value)) input.value = '';
+      input.focus();
+    } else {
+      input.classList.add('hidden');
+      input.value = val;
+    }
+    render();
+  }
+  GATES.concat(['other']).forEach(g=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gate-chip' + (g === 'other' ? ' other' : '');
+    b.dataset.v = g;
+    b.textContent = g === 'other' ? '✏️ พิมพ์เอง' : g;
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click', ()=>select(g));
+    grid.appendChild(b);
+    buttons.push(b);
+  });
+  box.appendChild(input);
+  input.style.marginTop = '8px';
+  input.placeholder = 'พิมพ์หมายเลขเกท';
+  input.value = defaultGate || '';
+  input.classList.add('hidden');
+  buttons.forEach(b=>b.setAttribute('aria-pressed', String(!!defaultGate && b.dataset.v === defaultGate)));
+}
+document.querySelector('label[for="gate"]').removeAttribute('for');
+makeGatePicker('gate', '11');
+makeGatePicker('gateOld', '', 'เกทเดิม');
+makeGatePicker('gateNew', '', 'เกทใหม่');
+
+// bottom bar on phones reuses the existing buttons
+document.getElementById('barSpeak').addEventListener('click', ()=>document.getElementById('speakRu').click());
+document.getElementById('barStop').addEventListener('click', ()=>document.getElementById('stopSpeak').click());
+document.getElementById('barCopy').addEventListener('click', ()=>document.getElementById('copyRu').click());
+
+document.querySelectorAll('.reason-chip').forEach(b=>b.addEventListener('click', ()=>{
+  pagingReason = b.dataset.r;
+  document.querySelectorAll('.reason-chip').forEach(x=>x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+document.querySelectorAll('.loc-chip').forEach(b=>b.addEventListener('click', ()=>{
+  refreshLoc = b.dataset.loc;
+  document.querySelectorAll('.loc-chip').forEach(x=>x.setAttribute('aria-pressed', String(x === b)));
+  updateFieldVisibility();
+  render();
+}));
 
 // ---------- Init ----------
 fillPresets(document.getElementById('airline').value);
